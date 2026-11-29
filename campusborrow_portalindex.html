@@ -1,0 +1,3689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusBorrow — Flexible Room &amp; Equipment Portal</title>
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS & RESET (100% Offline-Ready Modern CSS)
+       ========================================================================= */
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-muted: #e2e8f0;
+      --border-light: #e2e8f0;
+      --border-strong: #cbd5e1;
+
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+
+      --indigo-50: #eef2ff;
+      --indigo-100: #e0e7ff;
+      --indigo-200: #c7d2fe;
+      --indigo-500: #6366f1;
+      --indigo-600: #4f46e5;
+      --indigo-700: #4338ca;
+
+      --emerald-50: #ecfdf5;
+      --emerald-100: #d1fae5;
+      --emerald-200: #a7f3d0;
+      --emerald-500: #10b981;
+      --emerald-600: #059669;
+      --emerald-700: #047857;
+      --emerald-900: #064e3b;
+
+      --rose-50: #fff1f2;
+      --rose-100: #ffe4e6;
+      --rose-200: #fecdd3;
+      --rose-500: #f43f5e;
+      --rose-600: #e11d48;
+      --rose-700: #be123c;
+      --rose-900: #881337;
+
+      --amber-50: #fffbeb;
+      --amber-100: #fef3c7;
+      --amber-200: #fde68a;
+      --amber-500: #f59e0b;
+      --amber-600: #d97706;
+      --amber-700: #b45309;
+      --amber-900: #78350f;
+
+      --sky-50: #f0f9ff;
+      --sky-200: #bae6fd;
+      --sky-700: #0369a1;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-pill: 9999px;
+
+      --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 8px 20px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 18px 36px rgba(15, 23, 42, 0.16);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    @media (min-width: 640px) {
+      .container {
+        padding: 0 24px;
+      }
+    }
+
+    /* =========================================================================
+       HEADER & ROLE SWITCHER
+       ========================================================================= */
+    .app-header {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-light);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .header-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, var(--indigo-600), #3b82f6);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(79, 70, 229, 0.25);
+      flex-shrink: 0;
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--emerald-50);
+      color: var(--emerald-700);
+      border: 1px solid var(--emerald-200);
+    }
+
+    .live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--emerald-500);
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    .brand-subtitle {
+      margin: 2px 0 0;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .role-tabs {
+      display: inline-flex;
+      background: var(--bg-page);
+      padding: 4px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-light);
+      gap: 4px;
+    }
+
+    .role-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.82rem;
+      font-weight: 600;
+      transition: all 0.16s ease;
+    }
+
+    .role-tab:hover {
+      color: var(--text-primary);
+    }
+
+    .role-tab.active {
+      background: var(--bg-surface);
+      color: var(--indigo-700);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .tab-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: var(--radius-pill);
+      background: var(--indigo-100);
+      color: var(--indigo-700);
+      font-size: 0.7rem;
+      font-weight: 700;
+    }
+
+    .demo-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* =========================================================================
+       BUTTONS & BADGES
+       ========================================================================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--indigo-600);
+      color: #ffffff;
+      box-shadow: 0 2px 5px rgba(79, 70, 229, 0.25);
+    }
+
+    .btn-primary:hover {
+      background: var(--indigo-700);
+    }
+
+    .btn-primary:disabled {
+      background: #94a3b8;
+      box-shadow: none;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-danger-soft {
+      background: var(--rose-50);
+      color: var(--rose-700);
+      border-color: var(--rose-200);
+    }
+
+    .btn-danger-soft:hover {
+      background: var(--rose-100);
+    }
+
+    .btn-danger {
+      background: var(--rose-600);
+      color: #ffffff;
+    }
+
+    .btn-danger:hover {
+      background: var(--rose-700);
+    }
+
+    .btn-success {
+      background: var(--emerald-600);
+      color: #ffffff;
+    }
+
+    .btn-success:hover {
+      background: var(--emerald-700);
+    }
+
+    .btn-outline {
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      border-color: var(--border-strong);
+    }
+
+    .btn-outline:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 0.74rem;
+    }
+
+    .btn-full {
+      width: 100%;
+      padding: 11px 16px;
+      font-size: 0.88rem;
+      border-radius: var(--radius-md);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      font-size: 0.7rem;
+      font-weight: 700;
+      line-height: 1.3;
+      border: 1px solid transparent;
+    }
+
+    .badge-green {
+      background: var(--emerald-50);
+      color: var(--emerald-700);
+      border-color: var(--emerald-200);
+    }
+
+    .badge-blue {
+      background: var(--indigo-50);
+      color: var(--indigo-700);
+      border-color: var(--indigo-200);
+    }
+
+    .badge-red {
+      background: var(--rose-50);
+      color: var(--rose-700);
+      border-color: var(--rose-200);
+    }
+
+    .badge-amber {
+      background: var(--amber-50);
+      color: var(--amber-700);
+      border-color: var(--amber-200);
+    }
+
+    .badge-gray {
+      background: var(--bg-page);
+      color: var(--text-muted);
+      border-color: var(--border-light);
+    }
+
+    .badge-sky {
+      background: var(--sky-50);
+      color: var(--sky-700);
+      border-color: var(--sky-200);
+    }
+
+    /* =========================================================================
+       CONFLICT BANNER & TOASTS
+       ========================================================================= */
+    .conflict-banner {
+      background: var(--rose-600);
+      color: #ffffff;
+      border-bottom: 1px solid var(--rose-700);
+      animation: slideDown 0.2s ease-out;
+    }
+
+    .conflict-banner-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+    }
+
+    .conflict-banner-msg {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .conflict-dismiss {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      border: none;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .conflict-dismiss:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .toast-stack {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 390px;
+      width: calc(100% - 32px);
+      pointer-events: none;
+    }
+
+    .toast {
+      pointer-events: auto;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: #ffffff;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      animation: slideDown 0.22s ease-out;
+    }
+
+    .toast-info { background: #0f172a; border: 1px solid #334155; }
+    .toast-success { background: var(--emerald-700); border: 1px solid var(--emerald-500); }
+    .toast-error { background: var(--rose-600); border: 1px solid var(--rose-500); }
+    .toast-warning { background: var(--amber-600); border: 1px solid var(--amber-500); }
+
+    .toast-close {
+      background: transparent;
+      border: none;
+      color: rgba(255, 255, 255, 0.8);
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 0 2px;
+      line-height: 1;
+    }
+
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.97); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    /* =========================================================================
+       MAIN LAYOUT & CARDS
+       ========================================================================= */
+    .main-content {
+      flex: 1;
+      padding: 20px 0 40px;
+    }
+
+    .stack-lg {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-xs);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .card-title-group h2, .card-title-group h3 {
+      margin: 0;
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .card-title-group p {
+      margin: 3px 0 0;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .card-body {
+      padding: 18px 20px;
+    }
+
+    /* =========================================================================
+       FLEXIBLE DATE & TIME SELECTOR BAR
+       ========================================================================= */
+    .time-bar {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .time-bar-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .time-controls-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 12px;
+    }
+
+    .field-box {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .input-control {
+      height: 38px;
+      padding: 0 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      font-size: 0.86rem;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+    }
+
+    .input-control:focus {
+      background: #ffffff;
+      border-color: var(--indigo-500);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+    }
+
+    .quick-date-group {
+      display: inline-flex;
+      background: var(--bg-page);
+      padding: 3px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-light);
+      height: 38px;
+      align-items: center;
+    }
+
+    .quick-date-btn {
+      border: none;
+      background: transparent;
+      padding: 5px 11px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: all 0.15s;
+    }
+
+    .quick-date-btn.active {
+      background: #ffffff;
+      color: var(--indigo-700);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .stats-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .stat-pill {
+      padding: 6px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-light);
+      background: var(--bg-subtle);
+      min-width: 105px;
+    }
+
+    .stat-pill-label {
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .stat-pill-val {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .time-bar-bottom {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border-light);
+    }
+
+    .duration-presets {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .preset-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-right: 4px;
+    }
+
+    .chip-btn {
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 0.76rem;
+      font-weight: 700;
+      transition: all 0.14s;
+    }
+
+    .chip-btn:hover {
+      border-color: var(--indigo-500);
+      color: var(--indigo-700);
+      background: var(--indigo-50);
+    }
+
+    .chip-btn.active {
+      background: var(--indigo-600);
+      color: #ffffff;
+      border-color: var(--indigo-600);
+    }
+
+    .duration-readout {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 13px;
+      border-radius: var(--radius-pill);
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: var(--indigo-50);
+      color: var(--indigo-700);
+      border: 1px solid var(--indigo-200);
+    }
+
+    .duration-readout.invalid {
+      background: var(--rose-50);
+      color: var(--rose-700);
+      border-color: var(--rose-200);
+    }
+
+    /* =========================================================================
+       TWO-COLUMN WORKSPACE
+       ========================================================================= */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (min-width: 1024px) {
+      .workspace-grid {
+        grid-template-columns: minmax(0, 1.85fr) minmax(330px, 1fr);
+      }
+      .sidebar-sticky {
+        position: sticky;
+        top: 82px;
+      }
+    }
+
+    /* =========================================================================
+       TRAIN-SEAT-STYLE VISUAL ROOM MAP
+       ========================================================================= */
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.71rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      color: var(--text-secondary);
+    }
+
+    .legend-swatch {
+      width: 9px;
+      height: 9px;
+      border-radius: 3px;
+    }
+
+    .zone-section {
+      margin-bottom: 18px;
+    }
+
+    .zone-section:last-child {
+      margin-bottom: 0;
+    }
+
+    .zone-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .zone-pill {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      background: var(--bg-page);
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-light);
+    }
+
+    .zone-divider {
+      flex: 1;
+      height: 1px;
+      background: var(--border-light);
+    }
+
+    .room-seat-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .room-seat-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .room-seat-card {
+      position: relative;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border-light);
+      background: var(--bg-surface);
+      padding: 13px 14px 13px 18px;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-align: left;
+      width: 100%;
+    }
+
+    /* Seat armrest notch accent */
+    .room-seat-card::before {
+      content: '';
+      position: absolute;
+      left: 6px;
+      top: 14px;
+      bottom: 14px;
+      width: 4px;
+      border-radius: 99px;
+      background: var(--border-strong);
+    }
+
+    .room-seat-card.state-available {
+      border-color: var(--emerald-200);
+      background: linear-gradient(180deg, #ffffff 0%, #f6fef9 100%);
+      cursor: pointer;
+    }
+
+    .room-seat-card.state-available::before {
+      background: var(--emerald-500);
+    }
+
+    .room-seat-card.state-available:hover {
+      border-color: var(--emerald-500);
+      box-shadow: 0 6px 14px rgba(16, 185, 129, 0.13);
+      transform: translateY(-1px);
+    }
+
+    .room-seat-card.state-selected {
+      border-color: var(--indigo-600);
+      background: linear-gradient(180deg, #eef2ff 0%, #ffffff 100%);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.16);
+      cursor: pointer;
+    }
+
+    .room-seat-card.state-selected::before {
+      background: var(--indigo-600);
+    }
+
+    .room-seat-card.state-conflict {
+      border-color: var(--rose-200);
+      background: var(--rose-50);
+      cursor: not-allowed;
+    }
+
+    .room-seat-card.state-conflict::before {
+      background: var(--rose-500);
+    }
+
+    .room-seat-card.state-outside {
+      border-color: var(--amber-200);
+      background: var(--amber-50);
+      cursor: not-allowed;
+    }
+
+    .room-seat-card.state-outside::before {
+      background: var(--amber-500);
+    }
+
+    .room-seat-card.state-disabled {
+      border-color: var(--border-light);
+      background: var(--bg-page);
+      opacity: 0.72;
+      cursor: not-allowed;
+    }
+
+    .room-seat-card.state-disabled::before {
+      background: #94a3b8;
+    }
+
+    .room-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .room-name {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin: 0;
+    }
+
+    .room-meta {
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 10px;
+    }
+
+    .room-meta-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .room-tags-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    /* =========================================================================
+       MINI VISUAL TIMELINE BAR (Room & Equipment)
+       ========================================================================= */
+    .timeline-wrap {
+      margin-top: 2px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .timeline-track {
+      position: relative;
+      height: 11px;
+      width: 100%;
+      border-radius: var(--radius-pill);
+      background: #e2e8f0;
+      overflow: hidden;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+    }
+
+    .timeline-booked {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      background: var(--rose-500);
+      border-radius: 2px;
+      z-index: 2;
+    }
+
+    .timeline-selected {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      background: rgba(79, 70, 229, 0.62);
+      border-left: 2px solid var(--indigo-700);
+      border-right: 2px solid var(--indigo-700);
+      z-index: 3;
+    }
+
+    .timeline-selected.is-conflict {
+      background: repeating-linear-gradient(
+        45deg,
+        rgba(79, 70, 229, 0.75),
+        rgba(79, 70, 229, 0.75) 4px,
+        rgba(225, 29, 72, 0.85) 4px,
+        rgba(225, 29, 72, 0.85) 8px
+      );
+      border-color: var(--rose-900);
+    }
+
+    .timeline-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.65rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    /* =========================================================================
+       EQUIPMENT CHECKLIST
+       ========================================================================= */
+    .equipment-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .eq-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border-light);
+      transition: background 0.15s;
+    }
+
+    .eq-row:last-child {
+      border-bottom: none;
+    }
+
+    .eq-row.state-available:hover {
+      background: var(--bg-subtle);
+    }
+
+    .eq-row.state-selected {
+      background: #f5f7ff;
+    }
+
+    .eq-row.state-conflict {
+      background: #fff7f8;
+    }
+
+    .eq-row.state-outside {
+      background: #fffcf0;
+    }
+
+    .eq-row.state-disabled {
+      background: var(--bg-subtle);
+      opacity: 0.68;
+    }
+
+    .eq-checkbox {
+      width: 19px;
+      height: 19px;
+      margin-top: 2px;
+      accent-color: var(--indigo-600);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .eq-checkbox:disabled {
+      cursor: not-allowed;
+    }
+
+    .eq-main {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .eq-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 10px;
+    }
+
+    .eq-title-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .eq-name {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    /* =========================================================================
+       SIDEBAR: DYNAMIC PRICING & BOOKING FORM
+       ========================================================================= */
+    .sidebar-header {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 16px 20px;
+    }
+
+    .sidebar-header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .sidebar-header h2 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .sidebar-header p {
+      margin: 4px 0 0;
+      font-size: 0.76rem;
+      color: #cbd5e1;
+    }
+
+    .sidebar-body {
+      padding: 16px 20px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .cart-window-box {
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--indigo-50);
+      border: 1px solid var(--indigo-200);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.78rem;
+    }
+
+    .cart-items {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .cart-empty {
+      padding: 14px;
+      border-radius: var(--radius-md);
+      border: 1px dashed var(--border-strong);
+      background: var(--bg-subtle);
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .cart-item {
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-light);
+      background: var(--bg-subtle);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .cart-item-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .cart-item-formula {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .cart-remove-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .cart-remove-btn:hover {
+      background: var(--rose-50);
+      color: var(--rose-600);
+    }
+
+    .grand-total-box {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-page);
+      border: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .grand-total-amount {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .form-label {
+      font-size: 0.77rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text-primary);
+      font-size: 0.84rem;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .form-input:focus {
+      border-color: var(--indigo-500);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+    }
+
+    /* Conditional QRIS Payment Card */
+    .qris-card {
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: var(--amber-50);
+      border: 1px solid var(--amber-200);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      animation: fadeIn 0.2s ease-out;
+    }
+
+    .qris-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .qris-svg-box {
+      background: #ffffff;
+      padding: 6px;
+      border-radius: 10px;
+      border: 1px solid var(--amber-200);
+      flex-shrink: 0;
+    }
+
+    .qris-owner-note {
+      font-size: 0.72rem;
+      color: var(--amber-900);
+      background: rgba(255, 255, 255, 0.75);
+      padding: 7px 9px;
+      border-radius: 8px;
+      border: 1px solid rgba(217, 119, 6, 0.2);
+    }
+
+    .file-upload-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .file-input-styled {
+      font-size: 0.76rem;
+      width: 100%;
+      padding: 6px;
+      background: #ffffff;
+      border: 1px solid var(--amber-200);
+      border-radius: 8px;
+    }
+
+    /* =========================================================================
+       TABLES (Public Schedule & Admin Controls)
+       ========================================================================= */
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    th {
+      padding: 11px 16px;
+      font-size: 0.71rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-light);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 12px 16px;
+      font-size: 0.82rem;
+      border-bottom: 1px solid var(--border-light);
+      vertical-align: middle;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: #fafcff;
+    }
+
+    .empty-cell {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+    }
+
+    /* =========================================================================
+       ADMIN VIEW SPECIFICS & TOGGLE SWITCH
+       ========================================================================= */
+    .admin-hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 20px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .admin-hero h2 {
+      margin: 6px 0 4px;
+      font-size: 1.2rem;
+      font-weight: 800;
+    }
+
+    .admin-hero p {
+      margin: 0;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      max-width: 680px;
+    }
+
+    .admin-input-sm {
+      height: 32px;
+      padding: 0 8px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: #ffffff;
+      color: var(--text-primary);
+    }
+
+    .admin-input-sm:disabled {
+      background: var(--bg-page);
+      color: var(--text-muted);
+      cursor: not-allowed;
+    }
+
+    .hours-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* Custom Accessible Toggle Switch */
+    .switch-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toggle-btn {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      border-radius: var(--radius-pill);
+      border: none;
+      background: #cbd5e1;
+      transition: background 0.2s ease;
+      padding: 0;
+      flex-shrink: 0;
+    }
+
+    .toggle-btn.is-on {
+      background: var(--emerald-500);
+    }
+
+    .toggle-knob {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+      transition: transform 0.2s ease;
+    }
+
+    .toggle-btn.is-on .toggle-knob {
+      transform: translateX(20px);
+    }
+
+    /* =========================================================================
+       MODALS
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(2px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-box {
+      background: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      max-width: 480px;
+      width: 100%;
+      padding: 22px;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border-light);
+      animation: fadeIn 0.18s ease-out;
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-header h3 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .modal-close {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.15rem;
+      padding: 4px 8px;
+      border-radius: 8px;
+    }
+
+    .modal-close:hover {
+      background: var(--bg-page);
+      color: var(--text-primary);
+    }
+
+    .modal-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .receipt-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      font-size: 0.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .receipt-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Footer */
+    .app-footer {
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-light);
+      padding: 14px 0;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Floating Toast Container -->
+  <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+
+  <!-- ======================================================================= -->
+  <!-- TOP HEADER & DEMO CONTROLS                                              -->
+  <!-- ======================================================================= -->
+  <header class="app-header">
+    <div class="container header-inner">
+      <div class="brand-group">
+        <div class="brand-icon" aria-hidden="true">
+          <!-- Calendar Check SVG -->
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+            <path d="m9 16 2 2 4-4"></path>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title-row">
+            <h1 class="brand-title">CampusBorrow</h1>
+            <span class="live-pill"><span class="live-dot"></span>Offline-Ready Live Sync</span>
+          </div>
+          <p class="brand-subtitle">Flexible Real-Time Room &amp; Equipment Booking</p>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <!-- View Switcher Tabs -->
+        <div class="role-tabs" role="tablist">
+          <button id="tab-student" class="role-tab active" onclick="switchView('student')" role="tab" aria-selected="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+              <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+            <span>Student / Borrower View</span>
+          </button>
+          <button id="tab-admin" class="role-tab" onclick="switchView('admin')" role="tab" aria-selected="false">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
+            <span>Owner / Lecturer Admin</span>
+            <span id="admin-booking-badge" class="tab-badge">0</span>
+          </button>
+        </div>
+
+        <!-- Quick Demo Toolbar -->
+        <div class="demo-toolbar">
+          <button class="btn btn-danger-soft" onclick="simulateConflictTest()" title="Set time to overlap an existing booking and trigger conflict block">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+            </svg>
+            <span>Simulate Conflict Test</span>
+          </button>
+          <button class="btn btn-outline" onclick="openModal('modal-reset')" title="Restore initial sample bookings and inventory">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+              <path d="M3 3v5h5"></path>
+            </svg>
+            <span>Reset Demo</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Persistent Red Conflict Blocking Banner -->
+  <div id="conflict-banner" class="conflict-banner hidden">
+    <div class="container conflict-banner-inner">
+      <div class="conflict-banner-msg">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="15" y1="9" x2="9" y2="15"></line>
+          <line x1="9" y1="9" x2="15" y2="15"></line>
+        </svg>
+        <span id="conflict-banner-text">Schedule Conflict Blocked!</span>
+      </div>
+      <button class="conflict-dismiss" onclick="hideConflictBanner()">Dismiss</button>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MAIN CONTENT                                                            -->
+  <!-- ======================================================================= -->
+  <main class="main-content">
+    <div class="container">
+
+      <!-- =================================================================== -->
+      <!-- VIEW 1: STUDENT / BORROWER VIEW                                     -->
+      <!-- =================================================================== -->
+      <div id="view-student" class="stack-lg">
+
+        <!-- FLEXIBLE DATE & TIME SELECTOR BAR -->
+        <section class="card">
+          <div class="time-bar">
+            <div class="time-bar-top">
+              <div class="time-controls-group">
+                <!-- Date Picker -->
+                <div class="field-box">
+                  <label class="field-label" for="input-date">Booking Date</label>
+                  <input type="date" id="input-date" class="input-control" onchange="handleDateInput(this.value)" />
+                </div>
+
+                <!-- Today / Tomorrow Toggle -->
+                <div class="field-box">
+                  <span class="field-label">Quick Day</span>
+                  <div class="quick-date-group">
+                    <button id="btn-day-today" class="quick-date-btn active" onclick="setQuickDay(0)">Today</button>
+                    <button id="btn-day-tomorrow" class="quick-date-btn" onclick="setQuickDay(1)">Tomorrow</button>
+                  </div>
+                </div>
+
+                <!-- Custom Start Time -->
+                <div class="field-box">
+                  <label class="field-label" for="input-start-time">Start Time</label>
+                  <input type="time" id="input-start-time" class="input-control" step="300" onchange="handleTimeInput()" />
+                </div>
+
+                <!-- Custom End Time -->
+                <div class="field-box">
+                  <label class="field-label" for="input-end-time">End Time</label>
+                  <input type="time" id="input-end-time" class="input-control" step="300" onchange="handleTimeInput()" />
+                </div>
+              </div>
+
+              <!-- Live Availability Counters -->
+              <div class="stats-strip">
+                <div class="stat-pill">
+                  <div class="stat-pill-label">Open Rooms</div>
+                  <div id="stat-rooms" class="stat-pill-val">0 / 6</div>
+                </div>
+                <div class="stat-pill">
+                  <div class="stat-pill-label">Open Equipment</div>
+                  <div id="stat-equipment" class="stat-pill-val">0 / 6</div>
+                </div>
+                <div class="stat-pill">
+                  <div class="stat-pill-label">Bookings Today</div>
+                  <div id="stat-bookings" class="stat-pill-val">0</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Quick Duration Preset Chips + Live Duration Readout -->
+            <div class="time-bar-bottom">
+              <div class="duration-presets">
+                <span class="preset-label">Quick Duration:</span>
+                <button type="button" class="chip-btn" data-mins="30" onclick="applyDurationPreset(30)">+30m</button>
+                <button type="button" class="chip-btn" data-mins="60" onclick="applyDurationPreset(60)">+1h</button>
+                <button type="button" class="chip-btn active" data-mins="90" onclick="applyDurationPreset(90)">+1.5h</button>
+                <button type="button" class="chip-btn" data-mins="120" onclick="applyDurationPreset(120)">+2h</button>
+                <button type="button" class="chip-btn" data-mins="180" onclick="applyDurationPreset(180)">+3h</button>
+              </div>
+
+              <div id="duration-readout" class="duration-readout">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+                <span id="duration-readout-text">1 hr 30 min (90 mins)</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- MAIN WORKSPACE: LEFT (Rooms + Equipment) | RIGHT (Dynamic Pricing & Booking Sidebar) -->
+        <div class="workspace-grid">
+          <div class="stack-lg">
+
+            <!-- TRAIN-SEAT-STYLE VISUAL ROOM MAP -->
+            <section class="card">
+              <div class="card-header">
+                <div class="card-title-group">
+                  <h2>
+                    <span class="badge badge-blue">Room Seat Map</span>
+                    <span>Campus Rooms by Floor &amp; Zone</span>
+                  </h2>
+                  <p>Pick any green room card for your chosen time window. Red bars on mini timelines show existing bookings; blue shows your window.</p>
+                </div>
+                <div class="legend-bar">
+                  <span class="legend-item"><span class="legend-swatch" style="background: var(--emerald-500);"></span>Available</span>
+                  <span class="legend-item"><span class="legend-swatch" style="background: var(--indigo-600);"></span>Selected</span>
+                  <span class="legend-item"><span class="legend-swatch" style="background: var(--rose-500);"></span>Conflict</span>
+                  <span class="legend-item"><span class="legend-swatch" style="background: var(--amber-500);"></span>Outside Hours</span>
+                  <span class="legend-item"><span class="legend-swatch" style="background: #94a3b8;"></span>Disabled</span>
+                </div>
+              </div>
+              <div id="room-map-container" class="card-body">
+                <!-- Rendered via JS -->
+              </div>
+            </section>
+
+            <!-- LIVE EQUIPMENT CHECKLIST -->
+            <section class="card">
+              <div class="card-header">
+                <div class="card-title-group">
+                  <h2>
+                    <span class="badge badge-green">Equipment Checklist</span>
+                    <span>Borrowable Lab &amp; Media Gear</span>
+                  </h2>
+                  <p>Check multiple equipment items alongside or without a room. Pricing auto-prorates by your exact minutes or hours.</p>
+                </div>
+                <span id="equipment-window-tag" class="badge badge-gray">Window: 10:00 – 11:30</span>
+              </div>
+              <div id="equipment-list-container" class="equipment-list">
+                <!-- Rendered via JS -->
+              </div>
+            </section>
+
+          </div>
+
+          <!-- DYNAMIC PRICING & BOOKING SIDEBAR -->
+          <aside class="sidebar-sticky">
+            <section class="card">
+              <div class="sidebar-header">
+                <div class="sidebar-header-top">
+                  <h2>Dynamic Pricing &amp; Booking</h2>
+                  <span id="cart-count-pill" class="badge badge-blue" style="background: rgba(99,102,241,0.28); color: #e0e7ff; border-color: rgba(165,180,252,0.35);">0 items</span>
+                </div>
+                <p>Exact prorated calculation based on your chosen start &amp; end time.</p>
+              </div>
+
+              <form id="booking-form" class="sidebar-body" onsubmit="handleBookingSubmit(event)">
+                <!-- Active Window Summary -->
+                <div class="cart-window-box">
+                  <div>
+                    <div style="font-size: 0.68rem; font-weight: 700; text-transform: uppercase; color: var(--indigo-700);">Selected Schedule</div>
+                    <div id="sidebar-schedule-text" style="font-weight: 800; color: var(--text-primary); margin-top: 2px;">Today • 10:00 – 11:30</div>
+                  </div>
+                  <span id="sidebar-duration-badge" class="badge badge-blue">90 mins</span>
+                </div>
+
+                <!-- Selected Items List -->
+                <div>
+                  <div class="form-label-row" style="margin-bottom: 6px;">
+                    <span class="field-label">Selected Rooms &amp; Equipment</span>
+                    <button type="button" id="btn-clear-cart" class="hidden" onclick="clearCart()" style="border:none; background:none; color:var(--rose-600); font-size:0.74rem; font-weight:700; padding:0;">Clear all</button>
+                  </div>
+                  <div id="cart-items-container" class="cart-items">
+                    <div class="cart-empty">Select an open green room or check available equipment on the left.</div>
+                  </div>
+                </div>
+
+                <!-- Grand Total Box -->
+                <div class="grand-total-box">
+                  <div>
+                    <div style="font-size: 0.76rem; font-weight: 700; color: var(--text-secondary);">Grand Total (IDR)</div>
+                    <div style="font-size: 0.69rem; color: var(--text-muted);">Prorated automatically by duration</div>
+                  </div>
+                  <div id="grand-total-display" class="grand-total-amount">Rp 0</div>
+                </div>
+
+                <!-- Borrower Name (Public) -->
+                <div class="form-group">
+                  <div class="form-label-row">
+                    <label class="form-label" for="form-borrower-name">Borrower / Group Name *</label>
+                    <span class="badge badge-sky">Public</span>
+                  </div>
+                  <input type="text" id="form-borrower-name" class="form-input" required placeholder="e.g., Kelompok Manif-A / Budi S." />
+                </div>
+
+                <!-- Usage Reason (Admin Audit) -->
+                <div class="form-group">
+                  <div class="form-label-row">
+                    <label class="form-label" for="form-reason">Usage Reason *</label>
+                    <span class="badge badge-amber">Admin Audit</span>
+                  </div>
+                  <input type="text" id="form-reason" class="form-input" required placeholder="e.g., Usability testing & prototype recording" />
+                </div>
+
+                <!-- Borrower Phone (Private UU PDP) -->
+                <div class="form-group">
+                  <div class="form-label-row">
+                    <label class="form-label" for="form-phone">Borrower Phone / WhatsApp *</label>
+                    <span class="badge badge-green">Private — UU PDP</span>
+                  </div>
+                  <input type="tel" id="form-phone" class="form-input" required placeholder="e.g., 0812-3456-7890" />
+                </div>
+
+                <!-- Conditional QRIS Payment Card (Only when Grand Total > 0) -->
+                <div id="qris-payment-card" class="qris-card hidden">
+                  <div class="qris-top">
+                    <div>
+                      <span class="badge badge-amber" style="margin-bottom: 4px;">Paid Resource Required</span>
+                      <div style="font-size: 0.84rem; font-weight: 800; color: var(--text-primary);">Scan QRIS Payment</div>
+                      <div style="font-size: 0.74rem; color: var(--text-secondary); margin-top: 2px;">
+                        Exact Amount: <strong id="qris-exact-total" style="color: var(--text-primary);">Rp 0</strong>
+                      </div>
+                    </div>
+                    <!-- Crisp Inline SVG QR Code -->
+                    <div class="qris-svg-box" aria-label="QRIS Payment Code">
+                      <svg width="68" height="68" viewBox="0 0 64 64" fill="#0f172a">
+                        <path d="M4 4h18v18H4V4zm3 3v12h12V7H7zm3 3h6v6h-6v-6z"/>
+                        <path d="M42 4h18v18H42V4zm3 3v12h12V7H45zm3 3h6v6h-6v-6z"/>
+                        <path d="M4 42h18v18H4V42zm3 3v12h12V45H7zm3 3h6v6h-6v-6z"/>
+                        <rect x="26" y="6" width="4" height="4"/>
+                        <rect x="34" y="6" width="4" height="8"/>
+                        <rect x="26" y="14" width="6" height="4"/>
+                        <rect x="6" y="26" width="8" height="4"/>
+                        <rect x="18" y="26" width="4" height="8"/>
+                        <rect x="26" y="26" width="12" height="12" rx="2"/>
+                        <rect x="29" y="29" width="6" height="6" fill="#ffffff"/>
+                        <rect x="42" y="26" width="6" height="4"/>
+                        <rect x="52" y="26" width="8" height="4"/>
+                        <rect x="46" y="34" width="4" height="6"/>
+                        <rect x="54" y="34" width="6" height="8"/>
+                        <rect x="26" y="42" width="4" height="6"/>
+                        <rect x="34" y="44" width="8" height="4"/>
+                        <rect x="26" y="52" width="8" height="8"/>
+                        <rect x="38" y="54" width="6" height="6"/>
+                        <rect x="48" y="46" width="6" height="6"/>
+                        <rect x="56" y="54" width="4" height="6"/>
+                      </svg>
+                    </div>
+                  </div>
+
+                  <div id="qris-owner-contact" class="qris-owner-note">
+                    Owner contact for refunds &amp; verification: —
+                  </div>
+
+                  <div class="file-upload-row">
+                    <div class="form-label-row">
+                      <label class="form-label" for="form-payment-file">Payment Proof Upload *</label>
+                      <span class="badge badge-green">Private — UU PDP</span>
+                    </div>
+                    <input type="file" id="form-payment-file" class="file-input-styled" accept="image/*,.pdf" onchange="handlePaymentFileSelected(this)" />
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+                      <span id="payment-file-status" style="font-size:0.71rem; color:var(--text-muted);">No receipt file selected yet</span>
+                      <button type="button" class="btn btn-outline btn-sm" onclick="attachDemoReceipt()">Use Demo Receipt</button>
+                    </div>
+                  </div>
+                </div>
+
+                <button type="submit" id="btn-confirm-booking" class="btn btn-primary btn-full">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                  </svg>
+                  <span>Confirm &amp; Lock Booking</span>
+                </button>
+              </form>
+            </section>
+          </aside>
+        </div>
+
+        <!-- PUBLIC SCHEDULE BOARD (UU PDP COMPLIANT) -->
+        <section class="card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <h2>
+                <span>Public Live Schedule Board</span>
+                <span class="badge badge-green">UU PDP Privacy Protected</span>
+              </h2>
+              <p>Active reservations for <strong id="public-board-date-label">Today</strong>. Personal phone numbers and payment proofs are strictly hidden from public view.</p>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Resource</th>
+                  <th>Exact Time Range</th>
+                  <th>Duration</th>
+                  <th>Owner Contact</th>
+                  <th>Borrower / Group</th>
+                  <th>Borrower Phone</th>
+                  <th>Payment Proof</th>
+                </tr>
+              </thead>
+              <tbody id="public-schedule-tbody">
+                <!-- Rendered via JS -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- VIEW 2: OWNER / LECTURER ADMIN VIEW                                 -->
+      <!-- =================================================================== -->
+      <div id="view-admin" class="stack-lg hidden">
+
+        <!-- Admin Hero Banner -->
+        <div class="admin-hero">
+          <div>
+            <span class="badge badge-blue" style="background: rgba(99,102,241,0.28); color: #e0e7ff; border-color: rgba(165,180,252,0.35);">Owner / Lecturer Control Center</span>
+            <h2>Inventory, Store-Style Hours &amp; Dynamic Pricing Manager</h2>
+            <p>Set store-like opening and closing hours, switch between Free, Per Hour, or Per Minute pricing, toggle borrowability ON/OFF, and audit private reservations in real time.</p>
+          </div>
+          <button class="btn btn-primary" onclick="openModal('modal-add-resource')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span>+ Add Room / Equipment</span>
+          </button>
+        </div>
+
+        <!-- INVENTORY, OPERATING HOURS & PRICING MANAGER -->
+        <section class="card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <h3>Inventory, Operating Hours &amp; Pricing Controls</h3>
+              <p>Every change saves immediately and recalculates Student View availability, timelines, and prices without reloading.</p>
+            </div>
+            <div class="quick-date-group">
+              <button id="filter-inv-all" class="quick-date-btn active" onclick="setAdminInventoryFilter('all')">All (12)</button>
+              <button id="filter-inv-room" class="quick-date-btn" onclick="setAdminInventoryFilter('room')">Rooms</button>
+              <button id="filter-inv-equipment" class="quick-date-btn" onclick="setAdminInventoryFilter('equipment')">Equipment</button>
+            </div>
+          </div>
+
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Resource &amp; Owner</th>
+                  <th>Borrowable</th>
+                  <th>Operating Hours (Open – Close)</th>
+                  <th>Pricing Mode</th>
+                  <th>Rate (Rp)</th>
+                </tr>
+              </thead>
+              <tbody id="admin-inventory-tbody">
+                <!-- Rendered via JS -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- PRIVATE BOOKING & VERIFICATION PANEL (OWNER ONLY) -->
+        <section class="card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <h3>
+                <span>Private Booking &amp; Verification Panel</span>
+                <span class="badge badge-amber">Owner Only — Full Private Details</span>
+              </h3>
+              <p>Inspect borrower WhatsApp numbers, usage reasons, and payment proofs. Voiding a no-show or hoarder immediately re-opens that time window.</p>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <label for="admin-booking-filter" style="font-size:0.75rem; font-weight:700; color:var(--text-muted);">Show:</label>
+              <select id="admin-booking-filter" class="admin-input-sm" onchange="renderAdminBookings()">
+                <option value="all">All Dates</option>
+                <option value="selected">Selected Date Only</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Borrower &amp; Private Phone</th>
+                  <th>Resource &amp; Exact Window</th>
+                  <th>Usage Reason</th>
+                  <th>Total Fee &amp; Proof</th>
+                  <th>Status</th>
+                  <th style="text-align:right;">Owner Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-bookings-tbody">
+                <!-- Rendered via JS -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="app-footer">
+    <div class="container footer-inner">
+      <div><strong>CampusBorrow</strong> — Flexible Room &amp; Equipment Booking Prototype (TIF2101 Information Management)</div>
+      <div>100% Offline-Ready • Persistent LocalStorage • UU PDP Data Minimization</div>
+    </div>
+  </footer>
+
+  <!-- ======================================================================= -->
+  <!-- MODALS (No alert() or confirm())                                        -->
+  <!-- ======================================================================= -->
+
+  <!-- Booking Success Receipt Modal -->
+  <div id="modal-receipt" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 style="color: var(--emerald-700); display:flex; align-items:center; gap:8px;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+          </svg>
+          <span>Booking Confirmed &amp; Locked</span>
+        </h3>
+        <button class="modal-close" onclick="closeModal('modal-receipt')" aria-label="Close">✕</button>
+      </div>
+      <p style="margin:0; font-size:0.8rem; color:var(--text-secondary);">
+        Your flexible time slot has been locked across the live room map, equipment timelines, and Public Schedule Board.
+      </p>
+      <div id="receipt-details" class="receipt-box">
+        <!-- Populated via JS -->
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-primary" onclick="closeModal('modal-receipt')">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add New Room / Equipment Modal -->
+  <div id="modal-add-resource" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Add New Room or Equipment</h3>
+        <button class="modal-close" onclick="closeModal('modal-add-resource')" aria-label="Close">✕</button>
+      </div>
+      <form id="add-resource-form" onsubmit="handleAddResource(event)" style="display:flex; flex-direction:column; gap:11px;">
+        <div class="modal-grid-2">
+          <div class="form-group">
+            <label class="form-label" for="add-type">Type *</label>
+            <select id="add-type" class="form-input" onchange="syncAddResourceFields()">
+              <option value="room">Campus Room</option>
+              <option value="equipment">Equipment Item</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="add-zone" id="add-zone-label">Floor / Zone *</label>
+            <input type="text" id="add-zone" class="form-input" required value="Floor 1 — Labs & Workshop" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="add-name">Resource Name *</label>
+          <input type="text" id="add-name" class="form-input" required placeholder="e.g., Lab AI & Data Science or Drone DJI" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="add-capacity" id="add-capacity-label">Capacity / Short Spec *</label>
+          <input type="text" id="add-capacity" class="form-input" required placeholder="e.g., 24 seats • Smart TV & AC" />
+        </div>
+
+        <div class="modal-grid-2">
+          <div class="form-group">
+            <label class="form-label" for="add-owner-name">Owner / Lecturer *</label>
+            <input type="text" id="add-owner-name" class="form-input" required placeholder="e.g., Pak Dimas" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="add-owner-contact">Owner Contact *</label>
+            <input type="tel" id="add-owner-contact" class="form-input" required placeholder="e.g., 0812-8899-0011" />
+          </div>
+        </div>
+
+        <div class="modal-grid-2">
+          <div class="form-group">
+            <label class="form-label" for="add-open-time">Open Time *</label>
+            <input type="time" id="add-open-time" class="form-input" required value="08:00" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="add-close-time">Close Time *</label>
+            <input type="time" id="add-close-time" class="form-input" required value="18:00" />
+          </div>
+        </div>
+
+        <div class="modal-grid-2">
+          <div class="form-group">
+            <label class="form-label" for="add-pricing-mode">Pricing Mode *</label>
+            <select id="add-pricing-mode" class="form-input" onchange="toggleAddRateInput()">
+              <option value="free">Free</option>
+              <option value="per_hour">Per Hour</option>
+              <option value="per_minute">Per Minute</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="add-rate">Rate (Rp)</label>
+            <input type="number" id="add-rate" class="form-input" min="0" step="100" value="0" disabled />
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" onclick="closeModal('modal-add-resource')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save &amp; Publish</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Reset Demo Confirmation Modal -->
+  <div id="modal-reset" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width: 400px;">
+      <div class="modal-header">
+        <h3>Reset Demo Data?</h3>
+        <button class="modal-close" onclick="closeModal('modal-reset')" aria-label="Close">✕</button>
+      </div>
+      <p style="margin:0; font-size:0.82rem; color:var(--text-secondary);">
+        This will restore the default 6 rooms, 6 equipment items, varied store-style operating hours, mixed pricing modes, and 4 sample bookings on Today's date.
+      </p>
+      <div class="modal-actions">
+        <button class="btn btn-outline" onclick="closeModal('modal-reset')">Cancel</button>
+        <button class="btn btn-danger" onclick="confirmResetDemo()">Reset Demo Now</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- JAVASCRIPT APPLICATION LOGIC                                            -->
+  <!-- ======================================================================= -->
+  <script>
+    'use strict';
+
+    // Versioned localStorage key so edits survive refresh cleanly
+    const STORAGE_KEY = 'campus_borrow_flexible_v2';
+
+    /* =========================================================================
+       TIME & FORMAT HELPERS
+       ========================================================================= */
+    function formatDateLocal(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getOffsetDateStr(offsetDays = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      return formatDateLocal(d);
+    }
+
+    function formatHumanDate(dateStr) {
+      if (!dateStr) return '';
+      const today = getOffsetDateStr(0);
+      const tomorrow = getOffsetDateStr(1);
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const obj = new Date(y, m - 1, d);
+      const formatted = obj.toLocaleDateString('en-US', {
+        weekday: 'short',
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+      });
+      if (dateStr === today) return `Today (${formatted})`;
+      if (dateStr === tomorrow) return `Tomorrow (${formatted})`;
+      return formatted;
+    }
+
+    function toMinutes(timeStr) {
+      if (!timeStr || !timeStr.includes(':')) return 0;
+      const [h, m] = timeStr.split(':').map(Number);
+      return h * 60 + m;
+    }
+
+    function fromMinutes(totalMins) {
+      const clamped = Math.max(0, Math.min(23 * 60 + 59, Math.round(totalMins)));
+      const h = Math.floor(clamped / 60);
+      const m = clamped % 60;
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+    }
+
+    function formatDurationHuman(totalMins) {
+      if (totalMins <= 0) return '0 min';
+      const hrs = Math.floor(totalMins / 60);
+      const mins = totalMins % 60;
+      if (hrs === 0) return `${mins} min`;
+      if (mins === 0) return `${hrs} hr`;
+      return `${hrs} hr ${mins} min`;
+    }
+
+    function formatRupiah(amount) {
+      const n = Math.round(Number(amount || 0));
+      return 'Rp ' + n.toLocaleString('id-ID');
+    }
+
+    function formatPricingBadgeText(resource) {
+      if (resource.pricingMode === 'free' || Number(resource.rate) <= 0) {
+        return 'Free';
+      }
+      if (resource.pricingMode === 'per_minute') {
+        return `${formatRupiah(resource.rate)}/min`;
+      }
+      return `${formatRupiah(resource.rate)}/hr`;
+    }
+
+    function calculateResourceCost(resource, totalMinutes) {
+      if (totalMinutes <= 0 || resource.pricingMode === 'free' || Number(resource.rate) <= 0) {
+        return { cost: 0, formula: 'Free (Rp 0)' };
+      }
+      const rate = Number(resource.rate);
+      if (resource.pricingMode === 'per_minute') {
+        const cost = Math.round(rate * totalMinutes);
+        return {
+          cost,
+          formula: `${formatRupiah(rate)}/min × ${totalMinutes}m = ${formatRupiah(cost)}`,
+        };
+      }
+      // per_hour prorated by exact minute
+      const cost = Math.round((rate / 60) * totalMinutes);
+      return {
+        cost,
+        formula: `${formatRupiah(rate)}/hr × ${totalMinutes}m = ${formatRupiah(cost)}`,
+      };
+    }
+
+    function rangesOverlap(startA, endA, startB, endB) {
+      return startA < endB && endA > startB;
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    /* =========================================================================
+       DEFAULT SAMPLE DATA (6 Rooms, 6 Equipment, 4 Bookings Today)
+       ========================================================================= */
+    function getDefaultState() {
+      const today = getOffsetDateStr(0);
+      return {
+        resources: [
+          // 6 Rooms grouped by Floor/Zone
+          {
+            id: 'room-1',
+            type: 'room',
+            zone: 'Floor 1 — Labs & Workshop',
+            name: 'Lab Komputer A',
+            capacity: '35 seats • Dual-Boot PCs',
+            ownerName: 'Pak Budi',
+            ownerContact: '0812-3456-7890',
+            openTime: '07:00',
+            closeTime: '17:00',
+            pricingMode: 'free',
+            rate: 0,
+            enabled: true,
+          },
+          {
+            id: 'room-2',
+            type: 'room',
+            zone: 'Floor 1 — Labs & Workshop',
+            name: 'Bengkel Hardware D',
+            capacity: '18 seats • Soldering & Power Bench',
+            ownerName: 'Bu Rina',
+            ownerContact: '0821-5566-7788',
+            openTime: '08:00',
+            closeTime: '17:00',
+            pricingMode: 'per_hour',
+            rate: 15000,
+            enabled: true,
+          },
+          {
+            id: 'room-3',
+            type: 'room',
+            zone: 'Floor 2 — Media & Discussion',
+            name: 'Studio Multimedia B',
+            capacity: '12 seats • Acoustic & Green Screen',
+            ownerName: 'Pak Hendra',
+            ownerContact: '0857-1122-3344',
+            openTime: '08:00',
+            closeTime: '20:00',
+            pricingMode: 'per_hour',
+            rate: 20000,
+            enabled: true,
+          },
+          {
+            id: 'room-4',
+            type: 'room',
+            zone: 'Floor 2 — Media & Discussion',
+            name: 'Ruang Diskusi C1',
+            capacity: '10 seats • Whiteboard & TV',
+            ownerName: 'Bu Sari',
+            ownerContact: '0813-9876-5432',
+            openTime: '07:00',
+            closeTime: '19:00',
+            pricingMode: 'free',
+            rate: 0,
+            enabled: true,
+          },
+          {
+            id: 'room-5',
+            type: 'room',
+            zone: 'Floor 2 — Media & Discussion',
+            name: 'Ruang Diskusi C2',
+            capacity: '14 seats • Video Conferencing',
+            ownerName: 'Bu Sari',
+            ownerContact: '0813-9876-5432',
+            openTime: '09:00',
+            closeTime: '16:00',
+            pricingMode: 'per_minute',
+            rate: 500,
+            enabled: true,
+          },
+          {
+            id: 'room-6',
+            type: 'room',
+            zone: 'Floor 3 — Seminar Wing',
+            name: 'Ruang Seminar Mini E',
+            capacity: '40 seats • Stage & Sound Rig',
+            ownerName: 'Pak Dimas',
+            ownerContact: '0815-7788-9900',
+            openTime: '08:00',
+            closeTime: '18:00',
+            pricingMode: 'per_hour',
+            rate: 30000,
+            enabled: true,
+          },
+
+          // 6 Equipment Items
+          {
+            id: 'eq-1',
+            type: 'equipment',
+            zone: 'Media & Photography',
+            name: 'DSLR Camera Kit',
+            capacity: 'Canon EOS + 18-55mm Lens + Tripod',
+            ownerName: 'Pak Hendra',
+            ownerContact: '0857-1122-3344',
+            openTime: '08:00',
+            closeTime: '20:00',
+            pricingMode: 'per_hour',
+            rate: 25000,
+            enabled: true,
+          },
+          {
+            id: 'eq-2',
+            type: 'equipment',
+            zone: 'Presentation AV',
+            name: 'Full HD Projector',
+            capacity: '3800 Lumens • HDMI & USB-C',
+            ownerName: 'Pak Budi',
+            ownerContact: '0812-3456-7890',
+            openTime: '07:00',
+            closeTime: '18:00',
+            pricingMode: 'free',
+            rate: 0,
+            enabled: true,
+          },
+          {
+            id: 'eq-3',
+            type: 'equipment',
+            zone: 'Electronics & IoT',
+            name: 'Arduino Sensor Set',
+            capacity: 'Uno R3 + 24 Modules + Breadboard',
+            ownerName: 'Bu Rina',
+            ownerContact: '0821-5566-7788',
+            openTime: '08:00',
+            closeTime: '17:00',
+            pricingMode: 'free',
+            rate: 0,
+            enabled: true,
+          },
+          {
+            id: 'eq-4',
+            type: 'equipment',
+            zone: 'Audio Equipment',
+            name: 'Wireless Mic Duo',
+            capacity: 'Dual UHF Handheld + Receiver',
+            ownerName: 'Bu Sari',
+            ownerContact: '0813-9876-5432',
+            openTime: '07:00',
+            closeTime: '19:00',
+            pricingMode: 'per_minute',
+            rate: 200,
+            enabled: true,
+          },
+          {
+            id: 'eq-5',
+            type: 'equipment',
+            zone: 'Creative Design',
+            name: 'Drawing Tablet',
+            capacity: 'Wacom Intuos Medium + Stylus',
+            ownerName: 'Pak Hendra',
+            ownerContact: '0857-1122-3344',
+            openTime: '09:00',
+            closeTime: '16:00',
+            pricingMode: 'per_hour',
+            rate: 12000,
+            enabled: true,
+          },
+          {
+            id: 'eq-6',
+            type: 'equipment',
+            zone: 'Audio Equipment',
+            name: 'Portable PA Speaker',
+            capacity: '15-inch Active Speaker + Stand',
+            ownerName: 'Pak Dimas',
+            ownerContact: '0815-7788-9900',
+            openTime: '08:00',
+            closeTime: '20:00',
+            pricingMode: 'per_hour',
+            rate: 18000,
+            enabled: true,
+          },
+        ],
+
+        // 4 Realistic Bookings Preloaded on Today
+        bookings: [
+          {
+            id: 'bk-101',
+            resourceId: 'room-1',
+            date: today,
+            startTime: '08:30',
+            endTime: '10:00',
+            durationMins: 90,
+            borrowerName: 'Kelompok RPL-2',
+            borrowerPhone: '0812-8811-2233',
+            reason: 'Sprint review & database practicum',
+            totalFee: 0,
+            paymentProof: '',
+            status: 'confirmed',
+          },
+          {
+            id: 'bk-102',
+            resourceId: 'room-3',
+            date: today,
+            startTime: '09:30',
+            endTime: '11:00',
+            durationMins: 90,
+            borrowerName: 'Tim Dokumentasi BEM',
+            borrowerPhone: '0856-4433-2211',
+            reason: 'Faculty orientation video shoot',
+            totalFee: 30000,
+            paymentProof: 'qris_bem_studio.jpg',
+            status: 'confirmed',
+          },
+          {
+            id: 'bk-103',
+            resourceId: 'eq-1',
+            date: today,
+            startTime: '09:30',
+            endTime: '11:00',
+            durationMins: 90,
+            borrowerName: 'Tim Dokumentasi BEM',
+            borrowerPhone: '0856-4433-2211',
+            reason: 'Faculty orientation B-roll filming',
+            totalFee: 37500,
+            paymentProof: 'qris_bem_dslr.jpg',
+            status: 'confirmed',
+          },
+          {
+            id: 'bk-104',
+            resourceId: 'room-4',
+            date: today,
+            startTime: '13:00',
+            endTime: '14:30',
+            durationMins: 90,
+            borrowerName: 'Panitia TechFest',
+            borrowerPhone: '0822-7766-5544',
+            reason: 'Sponsorship & stage rundown meeting',
+            totalFee: 0,
+            paymentProof: '',
+            status: 'pending',
+          },
+        ],
+      };
+    }
+
+    /* =========================================================================
+       STATE MANAGEMENT
+       ========================================================================= */
+    let appState = loadState();
+    let activeView = 'student';
+    let selectedDate = getOffsetDateStr(0);
+    let selectedStartTime = '10:00';
+    let selectedEndTime = '11:30';
+    let selectedResourceIds = []; // array of resource IDs chosen for current window
+    let uploadedProofFileName = '';
+    let adminInventoryFilter = 'all';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.resources) && Array.isArray(parsed.bookings)) {
+            return parsed;
+          }
+        }
+      } catch (err) {
+        console.error('Error loading state:', err);
+      }
+      const seed = getDefaultState();
+      saveState(seed);
+      return seed;
+    }
+
+    function saveState(stateObj = appState) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(stateObj));
+      } catch (err) {
+        console.error('Error saving state:', err);
+      }
+    }
+
+    function getResourceById(id) {
+      return appState.resources.find((r) => r.id === id);
+    }
+
+    function getCurrentDurationMins() {
+      return toMinutes(selectedEndTime) - toMinutes(selectedStartTime);
+    }
+
+    /* =========================================================================
+       AVAILABILITY & CONFLICT ENGINE
+       ========================================================================= */
+    function evaluateResourceStatus(resource, dateStr, startStr, endStr) {
+      if (!resource.enabled) {
+        return {
+          status: 'disabled',
+          label: 'Disabled by Owner',
+          detail: `${resource.ownerName} paused borrowing`,
+        };
+      }
+
+      const startMin = toMinutes(startStr);
+      const endMin = toMinutes(endStr);
+      if (endMin <= startMin) {
+        return {
+          status: 'invalid',
+          label: 'Invalid Time',
+          detail: 'End time must be after start time',
+        };
+      }
+
+      // Check existing bookings on selected date for strict time overlap
+      const resourceBookings = appState.bookings.filter(
+        (b) => b.resourceId === resource.id && b.date === dateStr
+      );
+
+      const overlapping = resourceBookings.find((b) =>
+        rangesOverlap(startMin, endMin, toMinutes(b.startTime), toMinutes(b.endTime))
+      );
+
+      if (overlapping) {
+        return {
+          status: 'conflict',
+          label: `Booked ${overlapping.startTime}–${overlapping.endTime}`,
+          detail: `Reserved by ${overlapping.borrowerName}`,
+          booking: overlapping,
+        };
+      }
+
+      // Check store-style operating hours
+      const openMin = toMinutes(resource.openTime);
+      const closeMin = toMinutes(resource.closeTime);
+      if (startMin < openMin || endMin > closeMin) {
+        return {
+          status: 'outside',
+          label: `Outside Hours`,
+          detail: `Open ${resource.openTime}–${resource.closeTime}`,
+        };
+      }
+
+      return {
+        status: 'available',
+        label: 'Available',
+        detail: 'Open for your window',
+      };
+    }
+
+    /* =========================================================================
+       TOASTS & CONFLICT BANNER
+       ========================================================================= */
+    function showToast(message, type = 'info') {
+      const stack = document.getElementById('toast-stack');
+      const el = document.createElement('div');
+      el.className = `toast toast-${type}`;
+      el.innerHTML = `
+        <span>${escapeHtml(message)}</span>
+        <button class="toast-close" onclick="this.parentElement.remove()" aria-label="Close">✕</button>
+      `;
+      stack.appendChild(el);
+      setTimeout(() => {
+        if (el.parentElement) el.remove();
+      }, 4500);
+    }
+
+    function showConflictBanner(message) {
+      const banner = document.getElementById('conflict-banner');
+      document.getElementById('conflict-banner-text').textContent = message;
+      banner.classList.remove('hidden');
+      showToast(message, 'error');
+    }
+
+    function hideConflictBanner() {
+      document.getElementById('conflict-banner').classList.add('hidden');
+    }
+
+    /* =========================================================================
+       DEMO TOOLBAR ACTIONS
+       ========================================================================= */
+    function simulateConflictTest() {
+      if (activeView !== 'student') {
+        switchView('student');
+      }
+
+      // Pick the first booking on Today (or any existing booking) to create a guaranteed overlap
+      const today = getOffsetDateStr(0);
+      let targetBooking = appState.bookings.find((b) => b.date === today) || appState.bookings[0];
+
+      if (!targetBooking) {
+        showConflictBanner('No bookings exist to test conflict against. Click Reset Demo to restore sample bookings.');
+        return;
+      }
+
+      const res = getResourceById(targetBooking.resourceId);
+      selectedDate = targetBooking.date;
+      selectedStartTime = targetBooking.startTime;
+      selectedEndTime = targetBooking.endTime;
+      pruneInvalidSelections(false);
+      renderAll();
+
+      const msg = `Schedule Conflict Blocked: ${res ? res.name : 'Resource'} is already booked ${targetBooking.startTime}–${targetBooking.endTime} by ${targetBooking.borrowerName}. Overlapping selection is automatically prevented.`;
+      showConflictBanner(msg);
+    }
+
+    function confirmResetDemo() {
+      appState = getDefaultState();
+      saveState();
+      selectedDate = getOffsetDateStr(0);
+      selectedStartTime = '10:00';
+      selectedEndTime = '11:30';
+      selectedResourceIds = [];
+      uploadedProofFileName = '';
+      hideConflictBanner();
+      closeModal('modal-reset');
+      resetBookingFormInputs();
+      renderAll();
+      showToast('Demo data restored: 6 rooms, 6 equipment items, and 4 sample bookings.', 'info');
+    }
+
+    /* =========================================================================
+       VIEW SWITCHING & TIME CONTROLS
+       ========================================================================= */
+    function switchView(view) {
+      activeView = view;
+      const studentEl = document.getElementById('view-student');
+      const adminEl = document.getElementById('view-admin');
+      const tabStudent = document.getElementById('tab-student');
+      const tabAdmin = document.getElementById('tab-admin');
+
+      if (view === 'student') {
+        studentEl.classList.remove('hidden');
+        adminEl.classList.add('hidden');
+        tabStudent.classList.add('active');
+        tabStudent.setAttribute('aria-selected', 'true');
+        tabAdmin.classList.remove('active');
+        tabAdmin.setAttribute('aria-selected', 'false');
+      } else {
+        studentEl.classList.add('hidden');
+        adminEl.classList.remove('hidden');
+        tabAdmin.classList.add('active');
+        tabAdmin.setAttribute('aria-selected', 'true');
+        tabStudent.classList.remove('active');
+        tabStudent.setAttribute('aria-selected', 'false');
+      }
+      renderAll();
+    }
+
+    function handleDateInput(val) {
+      if (!val) return;
+      selectedDate = val;
+      hideConflictBanner();
+      pruneInvalidSelections(true);
+      renderAll();
+    }
+
+    function setQuickDay(offsetDays) {
+      selectedDate = getOffsetDateStr(offsetDays);
+      hideConflictBanner();
+      pruneInvalidSelections(true);
+      renderAll();
+    }
+
+    function handleTimeInput() {
+      const startVal = document.getElementById('input-start-time').value;
+      const endVal = document.getElementById('input-end-time').value;
+      if (startVal) selectedStartTime = startVal;
+      if (endVal) selectedEndTime = endVal;
+      hideConflictBanner();
+      pruneInvalidSelections(true);
+      renderAll();
+    }
+
+    function applyDurationPreset(mins) {
+      const startMin = toMinutes(selectedStartTime);
+      const newEndMin = Math.min(23 * 60 + 55, startMin + mins);
+      selectedEndTime = fromMinutes(newEndMin);
+      hideConflictBanner();
+      pruneInvalidSelections(true);
+      renderAll();
+    }
+
+    function pruneInvalidSelections(notifyUser = false) {
+      const removedNames = [];
+      selectedResourceIds = selectedResourceIds.filter((id) => {
+        const res = getResourceById(id);
+        if (!res) return false;
+        const evalResult = evaluateResourceStatus(res, selectedDate, selectedStartTime, selectedEndTime);
+        if (evalResult.status !== 'available') {
+          removedNames.push(res.name);
+          return false;
+        }
+        return true;
+      });
+      if (notifyUser && removedNames.length > 0) {
+        showToast(`Deselected unavailable item(s) for new time window: ${removedNames.join(', ')}`, 'warning');
+      }
+    }
+
+    /* =========================================================================
+       SELECTION & CART INTERACTIONS
+       ========================================================================= */
+    function toggleResourceSelection(resourceId) {
+      const res = getResourceById(resourceId);
+      if (!res) return;
+
+      const evalResult = evaluateResourceStatus(res, selectedDate, selectedStartTime, selectedEndTime);
+
+      if (evalResult.status === 'invalid') {
+        showToast('Please set an End Time that is later than the Start Time first.', 'warning');
+        return;
+      }
+      if (evalResult.status === 'disabled') {
+        showToast(`${res.name} is currently disabled by ${res.ownerName}.`, 'warning');
+        return;
+      }
+      if (evalResult.status === 'outside') {
+        showToast(`${res.name} operates ${res.openTime}–${res.closeTime}. Adjust your time window inside operating hours.`, 'warning');
+        return;
+      }
+      if (evalResult.status === 'conflict') {
+        const b = evalResult.booking;
+        showConflictBanner(`Schedule Conflict Blocked: ${res.name} is already booked ${b.startTime}–${b.endTime} by ${b.borrowerName}.`);
+        return;
+      }
+
+      const idx = selectedResourceIds.indexOf(resourceId);
+      if (idx >= 0) {
+        selectedResourceIds.splice(idx, 1);
+      } else {
+        selectedResourceIds.push(resourceId);
+      }
+      renderStudentView();
+    }
+
+    function clearCart() {
+      selectedResourceIds = [];
+      renderStudentView();
+    }
+
+    /* =========================================================================
+       MINI VISUAL TIMELINE BAR GENERATOR
+       ========================================================================= */
+    function buildTimelineBarHtml(resource, evalResult) {
+      const openMin = toMinutes(resource.openTime);
+      const closeMin = toMinutes(resource.closeTime);
+      const span = Math.max(1, closeMin - openMin);
+
+      // Existing bookings for this resource on selectedDate
+      const dayBookings = appState.bookings.filter(
+        (b) => b.resourceId === resource.id && b.date === selectedDate
+      );
+
+      const bookedBlocks = dayBookings
+        .map((b) => {
+          const s = Math.max(openMin, Math.min(closeMin, toMinutes(b.startTime)));
+          const e = Math.max(openMin, Math.min(closeMin, toMinutes(b.endTime)));
+          if (e <= s) return '';
+          const left = ((s - openMin) / span) * 100;
+          const width = Math.max(1.5, ((e - s) / span) * 100);
+          return `<div class="timeline-booked" style="left:${left.toFixed(2)}%; width:${width.toFixed(2)}%;" title="Booked ${b.startTime}–${b.endTime} (${escapeHtml(b.borrowerName)})"></div>`;
+        })
+        .join('');
+
+      // User's chosen window overlay
+      let userOverlay = '';
+      const selStart = toMinutes(selectedStartTime);
+      const selEnd = toMinutes(selectedEndTime);
+      if (selEnd > selStart) {
+        const cs = Math.max(openMin, Math.min(closeMin, selStart));
+        const ce = Math.max(openMin, Math.min(closeMin, selEnd));
+        if (ce > cs) {
+          const left = ((cs - openMin) / span) * 100;
+          const width = Math.max(1.5, ((ce - cs) / span) * 100);
+          const conflictClass = evalResult.status === 'conflict' ? 'is-conflict' : '';
+          userOverlay = `<div class="timeline-selected ${conflictClass}" style="left:${left.toFixed(2)}%; width:${width.toFixed(2)}%;" title="Your chosen window: ${selectedStartTime}–${selectedEndTime}"></div>`;
+        }
+      }
+
+      const midMin = Math.round((openMin + closeMin) / 2);
+      return `
+        <div class="timeline-wrap">
+          <div class="timeline-track">
+            ${bookedBlocks}
+            ${userOverlay}
+          </div>
+          <div class="timeline-labels">
+            <span>Open ${resource.openTime}</span>
+            <span>${fromMinutes(midMin)}</span>
+            <span>Close ${resource.closeTime}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       RENDER ALL VIEWS
+       ========================================================================= */
+    function renderAll() {
+      document.getElementById('admin-booking-badge').textContent = appState.bookings.length;
+      if (activeView === 'student') {
+        renderStudentView();
+      } else {
+        renderAdminView();
+      }
+    }
+
+    function renderStudentView() {
+      syncDateTimeControls();
+      renderRoomMap();
+      renderEquipmentChecklist();
+      renderBookingSidebar();
+      renderPublicScheduleBoard();
+    }
+
+    function syncDateTimeControls() {
+      document.getElementById('input-date').value = selectedDate;
+      document.getElementById('input-start-time').value = selectedStartTime;
+      document.getElementById('input-end-time').value = selectedEndTime;
+
+      const today = getOffsetDateStr(0);
+      const tomorrow = getOffsetDateStr(1);
+      document.getElementById('btn-day-today').classList.toggle('active', selectedDate === today);
+      document.getElementById('btn-day-tomorrow').classList.toggle('active', selectedDate === tomorrow);
+
+      const durationMins = getCurrentDurationMins();
+      const readoutEl = document.getElementById('duration-readout');
+      const readoutText = document.getElementById('duration-readout-text');
+
+      if (durationMins <= 0) {
+        readoutEl.classList.add('invalid');
+        readoutText.textContent = 'Invalid Time: End time must be after Start time';
+      } else {
+        readoutEl.classList.remove('invalid');
+        readoutText.textContent = `${formatDurationHuman(durationMins)} (${durationMins} mins)`;
+      }
+
+      // Highlight matching preset chip
+      document.querySelectorAll('.chip-btn').forEach((btn) => {
+        const presetVal = Number(btn.getAttribute('data-mins'));
+        btn.classList.toggle('active', durationMins === presetVal);
+      });
+
+      // Live summary counters
+      const rooms = appState.resources.filter((r) => r.type === 'room');
+      const equipment = appState.resources.filter((r) => r.type === 'equipment');
+      const openRooms = rooms.filter(
+        (r) => evaluateResourceStatus(r, selectedDate, selectedStartTime, selectedEndTime).status === 'available'
+      ).length;
+      const openEq = equipment.filter(
+        (r) => evaluateResourceStatus(r, selectedDate, selectedStartTime, selectedEndTime).status === 'available'
+      ).length;
+      const dayBookingCount = appState.bookings.filter((b) => b.date === selectedDate).length;
+
+      document.getElementById('stat-rooms').textContent = `${openRooms} / ${rooms.length}`;
+      document.getElementById('stat-equipment').textContent = `${openEq} / ${equipment.length}`;
+      document.getElementById('stat-bookings').textContent = `${dayBookingCount}`;
+      document.getElementById('equipment-window-tag').textContent = `Window: ${selectedStartTime} – ${selectedEndTime}`;
+      document.getElementById('public-board-date-label').textContent = formatHumanDate(selectedDate);
+    }
+
+    function renderRoomMap() {
+      const container = document.getElementById('room-map-container');
+      const rooms = appState.resources.filter((r) => r.type === 'room');
+
+      // Group rooms by Floor / Zone preserving order
+      const zonesMap = new Map();
+      rooms.forEach((room) => {
+        const z = room.zone || 'Campus Zone';
+        if (!zonesMap.has(z)) zonesMap.set(z, []);
+        zonesMap.get(z).push(room);
+      });
+
+      let html = '';
+      zonesMap.forEach((zoneRooms, zoneName) => {
+        const cardsHtml = zoneRooms
+          .map((room) => {
+            const evalRes = evaluateResourceStatus(room, selectedDate, selectedStartTime, selectedEndTime);
+            const isSelected = selectedResourceIds.includes(room.id) && evalRes.status === 'available';
+
+            let stateClass = `state-${evalRes.status}`;
+            if (evalRes.status === 'invalid') stateClass = 'state-disabled';
+            if (isSelected) stateClass = 'state-selected';
+
+            let statusBadge = `<span class="badge badge-green">Available</span>`;
+            if (isSelected) {
+              statusBadge = `<span class="badge badge-blue">✓ Selected</span>`;
+            } else if (evalRes.status === 'conflict') {
+              statusBadge = `<span class="badge badge-red">🔒 ${escapeHtml(evalRes.label)}</span>`;
+            } else if (evalRes.status === 'outside') {
+              statusBadge = `<span class="badge badge-amber">⏰ Outside Hours</span>`;
+            } else if (evalRes.status === 'disabled') {
+              statusBadge = `<span class="badge badge-gray">Disabled</span>`;
+            } else if (evalRes.status === 'invalid') {
+              statusBadge = `<span class="badge badge-red">Invalid Time</span>`;
+            }
+
+            const rateBadgeClass = room.pricingMode === 'free' || Number(room.rate) <= 0 ? 'badge-green' : 'badge-amber';
+            const timelineHtml = buildTimelineBarHtml(room, evalRes);
+
+            return `
+              <button type="button" class="room-seat-card ${stateClass}" onclick="toggleResourceSelection('${room.id}')">
+                <div class="room-top">
+                  <div>
+                    <h3 class="room-name">${escapeHtml(room.name)}</h3>
+                    <div style="font-size:0.73rem; color:var(--text-muted); margin-top:2px;">${escapeHtml(room.capacity)}</div>
+                  </div>
+                  ${statusBadge}
+                </div>
+
+                <div class="room-meta">
+                  <span class="room-meta-item">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <circle cx="12" cy="12" r="10"></circle>
+                      <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                    Open ${room.openTime}–${room.closeTime}
+                  </span>
+                  <span class="room-meta-item">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                    </svg>
+                    ${escapeHtml(room.ownerName)} • ${escapeHtml(room.ownerContact)}
+                  </span>
+                </div>
+
+                <div class="room-tags-row">
+                  <span class="badge ${rateBadgeClass}">${formatPricingBadgeText(room)}</span>
+                  ${
+                    evalRes.status === 'conflict'
+                      ? `<span style="font-size:0.71rem; font-weight:700; color:var(--rose-700);">${escapeHtml(evalRes.detail)}</span>`
+                      : evalRes.status === 'outside'
+                      ? `<span style="font-size:0.71rem; font-weight:700; color:var(--amber-700);">${escapeHtml(evalRes.detail)}</span>`
+                      : ''
+                  }
+                </div>
+
+                ${timelineHtml}
+              </button>
+            `;
+          })
+          .join('');
+
+        html += `
+          <div class="zone-section">
+            <div class="zone-header">
+              <span class="zone-pill">${escapeHtml(zoneName)}</span>
+              <span class="zone-divider"></span>
+            </div>
+            <div class="room-seat-grid">
+              ${cardsHtml}
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html || '<div class="cart-empty">No rooms configured yet.</div>';
+    }
+
+    function renderEquipmentChecklist() {
+      const container = document.getElementById('equipment-list-container');
+      const items = appState.resources.filter((r) => r.type === 'equipment');
+
+      container.innerHTML = items
+        .map((eq) => {
+          const evalRes = evaluateResourceStatus(eq, selectedDate, selectedStartTime, selectedEndTime);
+          const isSelected = selectedResourceIds.includes(eq.id) && evalRes.status === 'available';
+          const isBlocked = evalRes.status !== 'available';
+
+          let stateClass = `state-${evalRes.status}`;
+          if (evalRes.status === 'invalid') stateClass = 'state-disabled';
+          if (isSelected) stateClass = 'state-selected';
+
+          let statusBadge = `<span class="badge badge-green">Available</span>`;
+          if (isSelected) {
+            statusBadge = `<span class="badge badge-blue">✓ Selected</span>`;
+          } else if (evalRes.status === 'conflict') {
+            statusBadge = `<span class="badge badge-red">🔒 ${escapeHtml(evalRes.label)}</span>`;
+          } else if (evalRes.status === 'outside') {
+            statusBadge = `<span class="badge badge-amber">⏰ Outside Hours</span>`;
+          } else if (evalRes.status === 'disabled') {
+            statusBadge = `<span class="badge badge-gray">Disabled</span>`;
+          } else if (evalRes.status === 'invalid') {
+            statusBadge = `<span class="badge badge-red">Invalid Time</span>`;
+          }
+
+          const rateBadgeClass = eq.pricingMode === 'free' || Number(eq.rate) <= 0 ? 'badge-green' : 'badge-amber';
+          const timelineHtml = buildTimelineBarHtml(eq, evalRes);
+
+          return `
+            <div class="eq-row ${stateClass}" onclick="if(event.target.tagName !== 'INPUT') toggleResourceSelection('${eq.id}')" style="cursor:${isBlocked ? 'not-allowed' : 'pointer'};">
+              <input
+                type="checkbox"
+                class="eq-checkbox"
+                id="chk-${eq.id}"
+                ${isSelected ? 'checked' : ''}
+                ${isBlocked ? 'disabled' : ''}
+                onchange="toggleResourceSelection('${eq.id}')"
+              />
+              <div class="eq-main">
+                <div class="eq-top">
+                  <div class="eq-title-line">
+                    <span class="eq-name">${escapeHtml(eq.name)}</span>
+                    <span class="badge ${rateBadgeClass}">${formatPricingBadgeText(eq)}</span>
+                    ${statusBadge}
+                  </div>
+                  <span style="font-size:0.73rem; color:var(--text-secondary);">
+                    <strong>${escapeHtml(eq.ownerName)}</strong> • ${escapeHtml(eq.ownerContact)}
+                  </span>
+                </div>
+
+                <div class="room-meta">
+                  <span>${escapeHtml(eq.capacity)}</span>
+                  <span>•</span>
+                  <span>Open ${eq.openTime}–${eq.closeTime}</span>
+                  ${
+                    evalRes.status === 'conflict'
+                      ? `<span style="color:var(--rose-700); font-weight:700;">• ${escapeHtml(evalRes.detail)}</span>`
+                      : ''
+                  }
+                </div>
+
+                ${timelineHtml}
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function renderBookingSidebar() {
+      const durationMins = getCurrentDurationMins();
+      const cartContainer = document.getElementById('cart-items-container');
+      const countPill = document.getElementById('cart-count-pill');
+      const clearBtn = document.getElementById('btn-clear-cart');
+      const grandTotalDisplay = document.getElementById('grand-total-display');
+      const qrisCard = document.getElementById('qris-payment-card');
+      const qrisExactTotal = document.getElementById('qris-exact-total');
+      const qrisOwnerContact = document.getElementById('qris-owner-contact');
+      const confirmBtn = document.getElementById('btn-confirm-booking');
+
+      // Update schedule header pill
+      document.getElementById('sidebar-schedule-text').textContent = `${selectedDate} • ${selectedStartTime} – ${selectedEndTime}`;
+      const durBadge = document.getElementById('sidebar-duration-badge');
+      if (durationMins > 0) {
+        durBadge.className = 'badge badge-blue';
+        durBadge.textContent = `${durationMins} mins`;
+      } else {
+        durBadge.className = 'badge badge-red';
+        durBadge.textContent = 'Invalid';
+      }
+
+      countPill.textContent = `${selectedResourceIds.length} ${selectedResourceIds.length === 1 ? 'item' : 'items'}`;
+
+      if (selectedResourceIds.length === 0 || durationMins <= 0) {
+        clearBtn.classList.add('hidden');
+        cartContainer.innerHTML = `<div class="cart-empty">${
+          durationMins <= 0
+            ? 'Set an End Time after Start Time to select rooms or equipment.'
+            : 'Select an open green room or check available equipment on the left.'
+        }</div>`;
+        grandTotalDisplay.textContent = 'Rp 0';
+        qrisCard.classList.add('hidden');
+        confirmBtn.disabled = durationMins <= 0;
+        return;
+      }
+
+      clearBtn.classList.remove('hidden');
+      confirmBtn.disabled = false;
+
+      let grandTotal = 0;
+      const paidOwners = new Set();
+
+      cartContainer.innerHTML = selectedResourceIds
+        .map((id) => {
+          const res = getResourceById(id);
+          if (!res) return '';
+          const calc = calculateResourceCost(res, durationMins);
+          grandTotal += calc.cost;
+          if (calc.cost > 0) {
+            paidOwners.add(`${res.ownerName} (${res.ownerContact})`);
+          }
+          const typeTag =
+            res.type === 'room'
+              ? '<span class="badge badge-blue">Room</span>'
+              : '<span class="badge badge-green">Gear</span>';
+
+          return `
+            <div class="cart-item">
+              <div style="min-width:0;">
+                <div class="cart-item-title">
+                  ${typeTag}
+                  <span>${escapeHtml(res.name)}</span>
+                </div>
+                <div class="cart-item-formula">${escapeHtml(calc.formula)}</div>
+              </div>
+              <button type="button" class="cart-remove-btn" onclick="toggleResourceSelection('${res.id}')" title="Remove">✕</button>
+            </div>
+          `;
+        })
+        .join('');
+
+      grandTotalDisplay.textContent = formatRupiah(grandTotal);
+
+      if (grandTotal > 0) {
+        qrisCard.classList.remove('hidden');
+        qrisExactTotal.textContent = formatRupiah(grandTotal);
+        qrisOwnerContact.innerHTML = `Owner contact for verification &amp; refunds: <strong>${escapeHtml(Array.from(paidOwners).join(', '))}</strong>`;
+      } else {
+        qrisCard.classList.add('hidden');
+      }
+    }
+
+    function handlePaymentFileSelected(inputEl) {
+      if (inputEl.files && inputEl.files[0]) {
+        uploadedProofFileName = inputEl.files[0].name;
+        document.getElementById('payment-file-status').textContent = `Attached: ${uploadedProofFileName}`;
+        document.getElementById('payment-file-status').style.color = 'var(--emerald-700)';
+        document.getElementById('payment-file-status').style.fontWeight = '700';
+      }
+    }
+
+    function attachDemoReceipt() {
+      const code = Math.floor(1000 + Math.random() * 9000);
+      uploadedProofFileName = `qris_receipt_${code}.jpg`;
+      document.getElementById('payment-file-status').textContent = `Attached: ${uploadedProofFileName}`;
+      document.getElementById('payment-file-status').style.color = 'var(--emerald-700)';
+      document.getElementById('payment-file-status').style.fontWeight = '700';
+      showToast(`Demo receipt attached (${uploadedProofFileName}).`, 'info');
+    }
+
+    function resetBookingFormInputs() {
+      document.getElementById('booking-form').reset();
+      uploadedProofFileName = '';
+      const statusEl = document.getElementById('payment-file-status');
+      statusEl.textContent = 'No receipt file selected yet';
+      statusEl.style.color = 'var(--text-muted)';
+      statusEl.style.fontWeight = '400';
+    }
+
+    /* =========================================================================
+       BOOKING SUBMISSION & VALIDATION
+       ========================================================================= */
+    function handleBookingSubmit(event) {
+      event.preventDefault();
+
+      const durationMins = getCurrentDurationMins();
+      if (durationMins <= 0) {
+        showToast('Invalid time window: End Time must be later than Start Time.', 'error');
+        return;
+      }
+
+      if (selectedResourceIds.length === 0) {
+        showToast('Please select at least one available room or equipment item.', 'warning');
+        return;
+      }
+
+      const borrowerName = document.getElementById('form-borrower-name').value.trim();
+      const reason = document.getElementById('form-reason').value.trim();
+      const borrowerPhone = document.getElementById('form-phone').value.trim();
+
+      if (!borrowerName || !reason || !borrowerPhone) {
+        showToast('Please fill in Borrower Name, Usage Reason, and Phone Number.', 'warning');
+        return;
+      }
+
+      // Final zero-overlap & operating hours double-check right before commit
+      let grandTotal = 0;
+      for (const id of selectedResourceIds) {
+        const res = getResourceById(id);
+        if (!res) continue;
+        const check = evaluateResourceStatus(res, selectedDate, selectedStartTime, selectedEndTime);
+        if (check.status !== 'available') {
+          if (check.status === 'conflict') {
+            showConflictBanner(`Schedule Conflict Blocked: ${res.name} overlaps with ${check.booking.startTime}–${check.booking.endTime} (${check.booking.borrowerName}).`);
+          } else {
+            showToast(`Cannot book ${res.name}: ${check.label} (${check.detail}).`, 'error');
+          }
+          pruneInvalidSelections(false);
+          renderAll();
+          return;
+        }
+        grandTotal += calculateResourceCost(res, durationMins).cost;
+      }
+
+      // Require payment proof if Grand Total > 0
+      if (grandTotal > 0 && !uploadedProofFileName) {
+        showToast('Please upload a Payment Proof receipt (or click "Use Demo Receipt") for paid resources.', 'warning');
+        return;
+      }
+
+      // Save each booked resource cleanly
+      const newlyBooked = [];
+      selectedResourceIds.forEach((id, index) => {
+        const res = getResourceById(id);
+        const calc = calculateResourceCost(res, durationMins);
+        const newBooking = {
+          id: `bk-${Date.now()}-${index}`,
+          resourceId: res.id,
+          date: selectedDate,
+          startTime: selectedStartTime,
+          endTime: selectedEndTime,
+          durationMins,
+          borrowerName,
+          borrowerPhone,
+          reason,
+          totalFee: calc.cost,
+          paymentProof: calc.cost > 0 ? uploadedProofFileName : '',
+          status: 'pending',
+        };
+        appState.bookings.push(newBooking);
+        newlyBooked.push({ ...newBooking, resourceName: res.name, formula: calc.formula });
+      });
+
+      saveState();
+
+      // Build confirmation receipt modal
+      const receiptEl = document.getElementById('receipt-details');
+      receiptEl.innerHTML = `
+        <div class="receipt-row"><span style="color:var(--text-muted);">Borrower / Group:</span><strong>${escapeHtml(borrowerName)}</strong></div>
+        <div class="receipt-row"><span style="color:var(--text-muted);">Date &amp; Window:</span><strong>${selectedDate} • ${selectedStartTime}–${selectedEndTime}</strong></div>
+        <div class="receipt-row"><span style="color:var(--text-muted);">Duration:</span><strong>${formatDurationHuman(durationMins)} (${durationMins}m)</strong></div>
+        <div class="receipt-row"><span style="color:var(--text-muted);">Grand Total:</span><strong style="color:var(--indigo-700);">${formatRupiah(grandTotal)}</strong></div>
+        <div style="border-top:1px solid var(--border-light); padding-top:8px; margin-top:4px;">
+          <div style="font-size:0.72rem; font-weight:700; color:var(--text-muted); margin-bottom:4px;">Locked Resources:</div>
+          ${newlyBooked
+            .map(
+              (item) =>
+                `<div style="font-weight:700; color:var(--text-primary);">• ${escapeHtml(item.resourceName)} <span style="font-weight:500; color:var(--text-secondary);">(${escapeHtml(item.formula)})</span></div>`
+            )
+            .join('')}
+        </div>
+      `;
+
+      selectedResourceIds = [];
+      resetBookingFormInputs();
+      hideConflictBanner();
+      renderAll();
+      openModal('modal-receipt');
+      showToast(`Confirmed! ${newlyBooked.length} resource(s) locked for ${selectedStartTime}–${selectedEndTime}.`, 'success');
+    }
+
+    /* =========================================================================
+       PUBLIC SCHEDULE BOARD (UU PDP COMPLIANT)
+       ========================================================================= */
+    function renderPublicScheduleBoard() {
+      const tbody = document.getElementById('public-schedule-tbody');
+      const dayBookings = appState.bookings
+        .filter((b) => b.date === selectedDate)
+        .sort((a, b) => toMinutes(a.startTime) - toMinutes(b.startTime));
+
+      if (dayBookings.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="empty-cell">No bookings scheduled for ${selectedDate}. All open rooms and equipment are available!</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = dayBookings
+        .map((b) => {
+          const res = getResourceById(b.resourceId);
+          const typeTag =
+            res && res.type === 'room'
+              ? '<span class="badge badge-blue" style="margin-right:6px;">Room</span>'
+              : '<span class="badge badge-green" style="margin-right:6px;">Gear</span>';
+          const dur = b.durationMins || toMinutes(b.endTime) - toMinutes(b.startTime);
+
+          return `
+            <tr>
+              <td style="font-weight:700;">${typeTag}${escapeHtml(res ? res.name : 'Deleted Resource')}</td>
+              <td style="font-weight:700; white-space:nowrap;">${b.startTime} – ${b.endTime}</td>
+              <td style="color:var(--text-secondary); white-space:nowrap;">${formatDurationHuman(dur)}</td>
+              <td style="color:var(--text-secondary); font-size:0.77rem;">${res ? `${escapeHtml(res.ownerName)} (${escapeHtml(res.ownerContact)})` : '—'}</td>
+              <td style="font-weight:700;">${escapeHtml(b.borrowerName)}</td>
+              <td>
+                <span class="badge badge-gray">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="var(--emerald-600)" stroke-width="2.4">
+                    <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                  </svg>
+                  Hidden (UU PDP)
+                </span>
+              </td>
+              <td>
+                <span class="badge badge-gray">Owner Only</span>
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+    }
+
+    /* =========================================================================
+       OWNER / LECTURER ADMIN VIEW
+       ========================================================================= */
+    function renderAdminView() {
+      renderAdminInventory();
+      renderAdminBookings();
+    }
+
+    function setAdminInventoryFilter(filter) {
+      adminInventoryFilter = filter;
+      document.getElementById('filter-inv-all').classList.toggle('active', filter === 'all');
+      document.getElementById('filter-inv-room').classList.toggle('active', filter === 'room');
+      document.getElementById('filter-inv-equipment').classList.toggle('active', filter === 'equipment');
+      renderAdminInventory();
+    }
+
+    function renderAdminInventory() {
+      const tbody = document.getElementById('admin-inventory-tbody');
+      const allCount = appState.resources.length;
+      const roomCount = appState.resources.filter((r) => r.type === 'room').length;
+      const eqCount = appState.resources.filter((r) => r.type === 'equipment').length;
+
+      document.getElementById('filter-inv-all').textContent = `All (${allCount})`;
+      document.getElementById('filter-inv-room').textContent = `Rooms (${roomCount})`;
+      document.getElementById('filter-inv-equipment').textContent = `Equipment (${eqCount})`;
+
+      const filtered =
+        adminInventoryFilter === 'all'
+          ? appState.resources
+          : appState.resources.filter((r) => r.type === adminInventoryFilter);
+
+      tbody.innerHTML = filtered
+        .map((res) => {
+          const typeTag =
+            res.type === 'room'
+              ? '<span class="badge badge-blue">Room</span>'
+              : '<span class="badge badge-green">Gear</span>';
+          const isFree = res.pricingMode === 'free';
+
+          return `
+            <tr>
+              <td>
+                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                  ${typeTag}
+                  <strong style="color:var(--text-primary);">${escapeHtml(res.name)}</strong>
+                </div>
+                <div style="font-size:0.73rem; color:var(--text-muted); margin-top:2px;">
+                  ${escapeHtml(res.ownerName)} • ${escapeHtml(res.ownerContact)}
+                </div>
+              </td>
+              <td>
+                <div class="switch-wrap">
+                  <button
+                    type="button"
+                    class="toggle-btn ${res.enabled ? 'is-on' : ''}"
+                    role="switch"
+                    aria-checked="${res.enabled}"
+                    onclick="adminToggleResource('${res.id}')"
+                  >
+                    <span class="toggle-knob"></span>
+                  </button>
+                  <span style="font-size:0.74rem; font-weight:700; color:${res.enabled ? 'var(--emerald-700)' : 'var(--text-muted)'};">
+                    ${res.enabled ? 'ON' : 'OFF'}
+                  </span>
+                </div>
+              </td>
+              <td>
+                <div class="hours-inline">
+                  <input
+                    type="time"
+                    class="admin-input-sm"
+                    value="${res.openTime}"
+                    onchange="adminUpdateHours('${res.id}', 'openTime', this.value)"
+                    aria-label="Open Time"
+                  />
+                  <span style="color:var(--text-muted); font-weight:700;">–</span>
+                  <input
+                    type="time"
+                    class="admin-input-sm"
+                    value="${res.closeTime}"
+                    onchange="adminUpdateHours('${res.id}', 'closeTime', this.value)"
+                    aria-label="Close Time"
+                  />
+                </div>
+              </td>
+              <td>
+                <select
+                  class="admin-input-sm"
+                  onchange="adminUpdatePricingMode('${res.id}', this.value)"
+                  aria-label="Pricing Mode"
+                >
+                  <option value="free" ${res.pricingMode === 'free' ? 'selected' : ''}>Free</option>
+                  <option value="per_hour" ${res.pricingMode === 'per_hour' ? 'selected' : ''}>Per Hour</option>
+                  <option value="per_minute" ${res.pricingMode === 'per_minute' ? 'selected' : ''}>Per Minute</option>
+                </select>
+              </td>
+              <td>
+                <input
+                  type="number"
+                  class="admin-input-sm"
+                  style="width: 110px;"
+                  min="0"
+                  step="100"
+                  value="${isFree ? 0 : res.rate}"
+                  ${isFree ? 'disabled' : ''}
+                  onchange="adminUpdateRate('${res.id}', this.value)"
+                  aria-label="Rate in Rupiah"
+                />
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+    }
+
+    function adminToggleResource(id) {
+      const res = getResourceById(id);
+      if (!res) return;
+      res.enabled = !res.enabled;
+      saveState();
+      pruneInvalidSelections(false);
+      renderAdminInventory();
+      showToast(`${res.name} borrowability set to ${res.enabled ? 'ON' : 'OFF'}.`, res.enabled ? 'success' : 'warning');
+    }
+
+    function adminUpdateHours(id, field, val) {
+      const res = getResourceById(id);
+      if (!res || !val) return;
+      const nextOpen = field === 'openTime' ? val : res.openTime;
+      const nextClose = field === 'closeTime' ? val : res.closeTime;
+      if (toMinutes(nextClose) <= toMinutes(nextOpen)) {
+        showToast('Close time must be later than Open time.', 'error');
+        renderAdminInventory();
+        return;
+      }
+      res[field] = val;
+      saveState();
+      pruneInvalidSelections(false);
+      showToast(`Updated operating hours for ${res.name}: ${res.openTime} – ${res.closeTime}.`, 'info');
+    }
+
+    function adminUpdatePricingMode(id, mode) {
+      const res = getResourceById(id);
+      if (!res) return;
+      res.pricingMode = mode;
+      if (mode === 'free') {
+        res.rate = 0;
+      } else if (Number(res.rate) <= 0) {
+        res.rate = mode === 'per_minute' ? 300 : 15000;
+      }
+      saveState();
+      renderAdminInventory();
+      showToast(`Pricing for ${res.name} updated to ${formatPricingBadgeText(res)}.`, 'info');
+    }
+
+    function adminUpdateRate(id, val) {
+      const res = getResourceById(id);
+      if (!res) return;
+      res.rate = Math.max(0, Math.round(Number(val || 0)));
+      saveState();
+      showToast(`Rate for ${res.name} updated to ${formatPricingBadgeText(res)}.`, 'info');
+    }
+
+    function renderAdminBookings() {
+      const tbody = document.getElementById('admin-bookings-tbody');
+      const filterMode = document.getElementById('admin-booking-filter').value;
+
+      const list = (
+        filterMode === 'selected'
+          ? appState.bookings.filter((b) => b.date === selectedDate)
+          : [...appState.bookings]
+      ).sort((a, b) => {
+        if (a.date !== b.date) return a.date.localeCompare(b.date);
+        return toMinutes(a.startTime) - toMinutes(b.startTime);
+      });
+
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="empty-cell">No bookings found for this filter.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list
+        .map((b) => {
+          const res = getResourceById(b.resourceId);
+          const dur = b.durationMins || toMinutes(b.endTime) - toMinutes(b.startTime);
+          const statusBadge =
+            b.status === 'confirmed'
+              ? '<span class="badge badge-green">✓ Confirmed</span>'
+              : '<span class="badge badge-amber">Pending Check-in</span>';
+
+          const paymentInfo =
+            Number(b.totalFee) > 0
+              ? `<div style="font-weight:800; color:var(--text-primary);">${formatRupiah(b.totalFee)}</div>
+                 <div style="font-size:0.72rem; color:var(--indigo-700); font-family:monospace; margin-top:2px;">📎 ${escapeHtml(b.paymentProof || 'No file')}</div>`
+              : `<span style="color:var(--text-muted); font-size:0.77rem;">Free (Rp 0)</span>`;
+
+          return `
+            <tr>
+              <td>
+                <div style="font-weight:700; color:var(--text-primary);">${escapeHtml(b.borrowerName)}</div>
+                <div style="font-size:0.76rem; font-weight:700; color:var(--emerald-700); margin-top:2px;">📞 ${escapeHtml(b.borrowerPhone)}</div>
+              </td>
+              <td>
+                <div style="font-weight:700;">${escapeHtml(res ? res.name : 'Unknown Resource')}</div>
+                <div style="font-size:0.75rem; color:var(--text-secondary); margin-top:2px;">
+                  ${b.date} • <strong>${b.startTime}–${b.endTime}</strong> (${formatDurationHuman(dur)})
+                </div>
+              </td>
+              <td style="max-width: 220px; font-size:0.78rem; color:var(--text-secondary);">${escapeHtml(b.reason)}</td>
+              <td>${paymentInfo}</td>
+              <td>${statusBadge}</td>
+              <td style="text-align:right; white-space:nowrap;">
+                ${
+                  b.status !== 'confirmed'
+                    ? `<button class="btn btn-success btn-sm" onclick="adminConfirmBooking('${b.id}')">Confirm</button>`
+                    : ''
+                }
+                <button class="btn btn-danger-soft btn-sm" style="margin-left:4px;" onclick="adminVoidBooking('${b.id}')">Void / Free Slot</button>
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+    }
+
+    function adminConfirmBooking(bookingId) {
+      const bk = appState.bookings.find((b) => b.id === bookingId);
+      if (!bk) return;
+      bk.status = 'confirmed';
+      saveState();
+      renderAdminBookings();
+      showToast(`Confirmed attendance for ${bk.borrowerName}.`, 'success');
+    }
+
+    function adminVoidBooking(bookingId) {
+      const idx = appState.bookings.findIndex((b) => b.id === bookingId);
+      if (idx === -1) return;
+      const removed = appState.bookings[idx];
+      const res = getResourceById(removed.resourceId);
+      appState.bookings.splice(idx, 1);
+      saveState();
+      document.getElementById('admin-booking-badge').textContent = appState.bookings.length;
+      renderAdminBookings();
+      showToast(
+        `Slot freed: ${res ? res.name : 'Resource'} (${removed.startTime}–${removed.endTime}) is now open again.`,
+        'info'
+      );
+    }
+
+    /* =========================================================================
+       ADD NEW RESOURCE MODAL
+       ========================================================================= */
+    function syncAddResourceFields() {
+      const type = document.getElementById('add-type').value;
+      const zoneLabel = document.getElementById('add-zone-label');
+      const zoneInput = document.getElementById('add-zone');
+      const capLabel = document.getElementById('add-capacity-label');
+      const capInput = document.getElementById('add-capacity');
+
+      if (type === 'room') {
+        zoneLabel.textContent = 'Floor / Zone *';
+        zoneInput.value = 'Floor 1 — Labs & Workshop';
+        capLabel.textContent = 'Capacity / Short Spec *';
+        capInput.placeholder = 'e.g., 24 seats • Smart TV & AC';
+      } else {
+        zoneLabel.textContent = 'Equipment Category *';
+        zoneInput.value = 'Laboratory & Media Gear';
+        capLabel.textContent = 'Item Specification *';
+        capInput.placeholder = 'e.g., 4K Camera + Gimbal + Battery';
+      }
+    }
+
+    function toggleAddRateInput() {
+      const mode = document.getElementById('add-pricing-mode').value;
+      const rateInput = document.getElementById('add-rate');
+      if (mode === 'free') {
+        rateInput.value = 0;
+        rateInput.disabled = true;
+      } else {
+        rateInput.disabled = false;
+        if (Number(rateInput.value) <= 0) {
+          rateInput.value = mode === 'per_minute' ? 300 : 15000;
+        }
+      }
+    }
+
+    function handleAddResource(event) {
+      event.preventDefault();
+      const type = document.getElementById('add-type').value;
+      const zone = document.getElementById('add-zone').value.trim();
+      const name = document.getElementById('add-name').value.trim();
+      const capacity = document.getElementById('add-capacity').value.trim();
+      const ownerName = document.getElementById('add-owner-name').value.trim();
+      const ownerContact = document.getElementById('add-owner-contact').value.trim();
+      const openTime = document.getElementById('add-open-time').value;
+      const closeTime = document.getElementById('add-close-time').value;
+      const pricingMode = document.getElementById('add-pricing-mode').value;
+      const rate = pricingMode === 'free' ? 0 : Math.max(0, Math.round(Number(document.getElementById('add-rate').value || 0)));
+
+      if (toMinutes(closeTime) <= toMinutes(openTime)) {
+        showToast('Close time must be later than Open time.', 'error');
+        return;
+      }
+
+      const newRes = {
+        id: `${type === 'room' ? 'room' : 'eq'}-${Date.now()}`,
+        type,
+        zone: zone || (type === 'room' ? 'Floor 1 — Labs & Workshop' : 'General Equipment'),
+        name,
+        capacity,
+        ownerName,
+        ownerContact,
+        openTime,
+        closeTime,
+        pricingMode,
+        rate,
+        enabled: true,
+      };
+
+      appState.resources.push(newRes);
+      saveState();
+      event.target.reset();
+      syncAddResourceFields();
+      toggleAddRateInput();
+      closeModal('modal-add-resource');
+      renderAdminInventory();
+      showToast(`Published "${name}" (${openTime}–${closeTime}, ${formatPricingBadgeText(newRes)}).`, 'success');
+    }
+
+    /* =========================================================================
+       MODAL HELPERS & INITIALIZATION
+       ========================================================================= */
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        ['modal-receipt', 'modal-add-resource', 'modal-reset'].forEach(closeModal);
+      }
+    });
+
+    window.onload = function () {
+      renderAll();
+    };
+  </script>
+</body>
+</html>
